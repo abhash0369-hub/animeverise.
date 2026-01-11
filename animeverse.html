@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AnimeVerse</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Segoe UI,Arial;
+  background:
+    linear-gradient(rgba(0,0,0,.85),rgba(0,0,0,.95)),
+    url("https://images.unsplash.com/photo-1541560052-77ec1bbc09c3");
+  background-size:cover;
+  background-attachment:fixed;
+  color:#fff;
+}
+header{
+  padding:16px 24px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:rgba(0,0,0,.6);
+  backdrop-filter:blur(10px);
+}
+header h1{
+  margin:0;
+  font-size:26px;
+  background:linear-gradient(90deg,#ff5ef7,#a855f7);
+  -webkit-background-clip:text;
+  color:transparent;
+}
+header button{
+  padding:8px 14px;
+  border:none;
+  border-radius:20px;
+  background:#1f1f2f;
+  color:#fff;
+}
+.controls{
+  padding:15px;
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+.controls input,.controls select{
+  padding:10px;
+  border-radius:20px;
+  border:none;
+  background:#1f1f2f;
+  color:#fff;
+}
+.section{padding:20px}
+.section h2{color:#ff5ef7}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:24px;
+}
+.card{
+  background:rgba(20,20,40,.9);
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow:0 0 30px rgba(168,85,247,.4);
+}
+.card img{
+  width:100%;
+  height:300px;
+  object-fit:cover;
+}
+.card .info{padding:14px}
+.badge{
+  display:inline-block;
+  padding:3px 10px;
+  border-radius:12px;
+  background:#ff5ef7;
+  font-size:12px;
+}
+.card button{
+  width:100%;
+  margin-top:6px;
+  padding:8px;
+  border:none;
+  border-radius:10px;
+  background:linear-gradient(90deg,#ff5ef7,#a855f7);
+  color:#fff;
+}
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.9);
+  display:none;
+  justify-content:center;
+  align-items:center;
+}
+.box{
+  background:#000;
+  width:95%;
+  max-width:800px;
+  padding:20px;
+  border-radius:16px;
+  max-height:90vh;
+  overflow:auto;
+}
+.close{float:right;cursor:pointer}
+video{width:100%;margin-top:10px;border-radius:12px}
+.download a{
+  display:inline-block;
+  margin:6px 6px 0 0;
+  padding:6px 10px;
+  background:#1f1f2f;
+  color:#fff;
+  text-decoration:none;
+  border-radius:8px;
+}
+input,select,textarea{
+  width:100%;
+  padding:10px;
+  margin:6px 0;
+  background:#1f1f2f;
+  border:none;
+  color:#fff;
+  border-radius:8px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>AnimeVerse</h1>
+  <div>
+    <button onclick="openDisclaimer()">Disclaimer</button>
+    <button onclick="openSocial()">Social</button>
+    <button onclick="openAdmin()">Admin</button>
+  </div>
+</header>
+
+<div class="controls">
+  <input id="search" placeholder="Search anime..." onkeyup="render()">
+  <select id="filterCat" onchange="render()"></select>
+</div>
+
+<div class="section">
+  <h2>🔥 Trending</h2>
+  <div class="grid" id="trendingGrid"></div>
+</div>
+
+<div class="section">
+  <h2>📺 Anime List</h2>
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- DETAILS -->
+<div class="modal" id="detailModal">
+  <div class="box">
+    <span class="close" onclick="detailModal.style.display='none'">✖</span>
+    <h2 id="dTitle"></h2>
+    <p id="dRating"></p>
+    <div id="episodeList"></div>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN -->
+<div class="modal" id="loginModal">
+  <div class="box" style="max-width:400px">
+    <span class="close" onclick="loginModal.style.display='none'">✖</span>
+    <h3>Admin Login</h3>
+    <input id="adminPass" placeholder="Password">
+    <button onclick="login()">Login</button>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="modal" id="adminModal">
+  <div class="box">
+    <span class="close" onclick="adminModal.style.display='none'">✖</span>
+    <h3>Manage Anime</h3>
+
+    <select id="animeSelect"></select>
+    <input id="newTitle" placeholder="Or new anime title">
+
+    <select id="categorySelect"></select>
+    <input id="newCategory" placeholder="Or new category">
+
+    <input id="poster" placeholder="Poster URL">
+    <input id="rating" type="number" min="1" max="10" placeholder="Rating">
+
+    <input id="epName" placeholder="Episode name">
+    <input id="ep480" placeholder="480p video URL">
+    <input id="ep720" placeholder="720p video URL">
+    <input id="ep1080" placeholder="1080p video URL">
+
+    <button onclick="saveAnime()">Save / Add Episode</button>
+    <button onclick="deleteAnime()" style="background:#dc2626">Delete Anime</button>
+  </div>
+</div>
+
+<!-- DISCLAIMER -->
+<div class="modal" id="disclaimerModal">
+  <div class="box">
+    <span class="close" onclick="disclaimerModal.style.display='none'">✖</span>
+    <h2>Disclaimer</h2>
+    <p>This site does not host files. Links are provided for demo/educational purposes only.</p>
+  </div>
+</div>
+
+<!-- SOCIAL -->
+<div class="modal" id="socialModal">
+  <div class="box">
+    <span class="close" onclick="socialModal.style.display='none'">✖</span>
+    <h2>Social Media</h2>
+    <p>Instagram • Telegram • YouTube</p>
+  </div>
+</div>
+
+<script>
+let categories=JSON.parse(localStorage.getItem("cats"))||["Action","Love","Drama"];
+let animeData=JSON.parse(localStorage.getItem("animeData"))||[];
+
+function save(){
+  localStorage.setItem("animeData",JSON.stringify(animeData));
+  localStorage.setItem("cats",JSON.stringify(categories));
+}
+
+function render(){
+  filterCat.innerHTML="<option value='All'>All</option>";
+  categories.forEach(c=>filterCat.innerHTML+=`<option>${c}</option>`);
+
+  grid.innerHTML="";
+  animeData
+    .filter(a=>a.title.toLowerCase().includes(search.value.toLowerCase()) &&
+      (filterCat.value==="All"||a.category===filterCat.value))
+    .forEach((a,i)=>grid.innerHTML+=card(a,i));
+
+  trendingGrid.innerHTML="";
+  [...animeData].sort((a,b)=>b.rating-a.rating).slice(0,4)
+    .forEach((a,i)=>trendingGrid.innerHTML+=card(a,i));
+}
+
+function card(a,i){
+  return `
+  <div class="card">
+    <img src="${a.poster}">
+    <div class="info">
+      <span class="badge">${a.category}</span>
+      <h3>${a.title}</h3>
+      ⭐ ${a.rating}/10
+      <button onclick="openDetail(${i})">View</button>
+    </div>
+  </div>`;
+}
+
+function openDetail(i){
+  const a=animeData[i];
+  dTitle.innerText=a.title;
+  dRating.innerText="Rating: "+a.rating+"/10";
+  episodeList.innerHTML="";
+  a.episodes.forEach(e=>{
+    episodeList.innerHTML+=`
+      <h4>${e.name}</h4>
+      <video controls src="${e.q720||e.q480||e.q1080}"></video>
+      <div class="download">
+        ${e.q480?`<a href="${e.q480}" target="_blank">⬇ 480p</a>`:""}
+        ${e.q720?`<a href="${e.q720}" target="_blank">⬇ 720p</a>`:""}
+        ${e.q1080?`<a href="${e.q1080}" target="_blank">⬇ 1080p</a>`:""}
+      </div>`;
+  });
+  detailModal.style.display="flex";
+}
+
+/* ADMIN */
+function openAdmin(){loginModal.style.display="flex";}
+function login(){
+  if(adminPass.value==="joelback"){
+    loginModal.style.display="none";
+    adminModal.style.display="flex";
+    loadAdmin();
+  }else alert("Wrong password");
+}
+function loadAdmin(){
+  animeSelect.innerHTML="<option value=''>New Anime</option>";
+  animeData.forEach((a,i)=>animeSelect.innerHTML+=`<option value="${i}">${a.title}</option>`);
+  categorySelect.innerHTML="";
+  categories.forEach(c=>categorySelect.innerHTML+=`<option>${c}</option>`);
+}
+function saveAnime(){
+  let cat=newCategory.value||categorySelect.value;
+  if(newCategory.value && !categories.includes(cat)) categories.push(cat);
+
+  let idx=animeSelect.value;
+  if(idx===""){
+    animeData.push({title:newTitle.value,category:cat,poster:poster.value,rating:rating.value||5,episodes:[]});
+    idx=animeData.length-1;
+  }
+  animeData[idx].episodes.push({
+    name:epName.value,
+    q480:ep480.value,
+    q720:ep720.value,
+    q1080:ep1080.value
+  });
+  save(); render(); loadAdmin();
+}
+function deleteAnime(){
+  if(animeSelect.value!==""){
+    animeData.splice(animeSelect.value,1);
+    save(); render(); loadAdmin();
+  }
+}
+
+/* EXTRA */
+function openDisclaimer(){disclaimerModal.style.display="flex";}
+function openSocial(){socialModal.style.display="flex";}
+
+render();
+</script>
+
+</body>
+</html>
